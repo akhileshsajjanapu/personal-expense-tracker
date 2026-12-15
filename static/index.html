@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Expense Tracker</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">₹</div>
+        <div>
+          <h1>Personal Expense Tracker</h1>
+          <p class="subtitle">Track daily spending, inspect category trends, and stay within budget.</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <form id="budget-form" class="budget-pill" novalidate>
+          <label for="budget-input" class="budget-label">Monthly Budget (₹)</label>
+          <div class="budget-controls">
+            <input
+              id="budget-input"
+              name="monthly_budget"
+              type="number"
+              min="0.01"
+              step="0.01"
+              inputmode="decimal"
+              aria-label="Monthly budget in rupees"
+            />
+            <button type="submit" id="budget-save-btn" class="btn btn-secondary btn-sm">Update</button>
+          </div>
+          <p id="budget-error" class="field-error" role="alert" aria-live="polite"></p>
+        </form>
+        <button type="button" id="export-csv-btn" class="btn btn-outline">
+          Export CSV
+        </button>
+      </div>
+    </header>
+
+    <div id="over-budget-banner" class="alert-banner hidden" role="alert" aria-live="assertive">
+      <div class="alert-icon" aria-hidden="true">!</div>
+      <div class="alert-body">
+        <strong>Over Monthly Budget Warning</strong>
+        <p id="over-budget-message"></p>
+      </div>
+    </div>
+
+    <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <section class="summary-grid" aria-label="Spending summary">
+      <article class="summary-card">
+        <span class="card-label">Total Spent</span>
+        <strong id="summary-total-spent" class="card-value">₹0.00</strong>
+        <div class="budget-bar-track" aria-hidden="true">
+          <div id="budget-progress-bar" class="budget-bar-fill"></div>
+        </div>
+        <span id="summary-budget-ratio" class="card-meta">0% of ₹5,000.00 budget</span>
+      </article>
+
+      <article class="summary-card" id="remaining-card">
+        <span class="card-label">Remaining Budget</span>
+        <strong id="summary-remaining" class="card-value">₹5,000.00</strong>
+        <span id="summary-remaining-meta" class="card-meta">Available to spend</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="card-label">Total Expenses</span>
+        <strong id="summary-count" class="card-value">0</strong>
+        <span class="card-meta">Recorded transactions</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="card-label">Top Category</span>
+        <strong id="summary-top-category" class="card-value">—</strong>
+        <span id="summary-top-category-meta" class="card-meta">No spending yet</span>
+      </article>
+    </section>
+
+    <main class="main-grid">
+      <aside class="left-column">
+        <section class="panel form-panel" aria-labelledby="form-heading">
+          <div class="panel-header">
+            <h2 id="form-heading">Add Expense</h2>
+            <span id="edit-badge" class="edit-badge hidden">Editing</span>
+          </div>
+
+          <form id="expense-form" novalidate>
+            <input type="hidden" id="expense-id" value="" />
+
+            <div class="form-group">
+              <label for="title-input">Title <span class="required">*</span></label>
+              <input
+                id="title-input"
+                name="title"
+                type="text"
+                maxlength="120"
+                placeholder="e.g., Lunch, Metro Pass, Groceries"
+                required
+              />
+              <p id="title-error" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="amount-input">Amount (₹) <span class="required">*</span></label>
+                <input
+                  id="amount-input"
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  required
+                />
+                <p id="amount-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="form-group">
+                <label for="category-input">Category <span class="required">*</span></label>
+                <select id="category-input" name="category" required>
+                  <option value="Food">Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Bills">Bills</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Others">Others</option>
+                </select>
+                <p id="category-error" class="field-error" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="date-input">Date <span class="required">*</span></label>
+              <input id="date-input" name="expense_date" type="date" required />
+              <p id="date-error" class="field-error" role="alert"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="description-input">Description <span class="optional">(optional)</span></label>
+              <textarea
+                id="description-input"
+                name="description"
+                rows="2"
+                maxlength="500"
+                placeholder="Notes, merchant, or payment details"
+              ></textarea>
+              <p id="description-error" class="field-error" role="alert"></p>
+            </div>
+
+            <p id="form-general-error" class="field-error" role="alert"></p>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">Add Expense</button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Cancel Edit</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel breakdown-panel" aria-labelledby="breakdown-heading">
+          <div class="panel-header">
+            <h2 id="breakdown-heading">Category Breakdown</h2>
+          </div>
+          <ul id="category-breakdown-list" class="breakdown-list"></ul>
+        </section>
+      </aside>
+
+      <section class="panel list-panel" aria-labelledby="expenses-heading">
+        <div class="panel-header list-header">
+          <div>
+            <h2 id="expenses-heading">Expenses</h2>
+            <p id="filtered-meta" class="panel-subtitle">Showing 0 expenses</p>
+          </div>
+        </div>
+
+        <div class="filters-bar" role="search" aria-label="Filter expenses">
+          <div class="filter-field filter-search">
+            <label for="filter-search">Search Title</label>
+            <input
+              id="filter-search"
+              type="search"
+              placeholder="Search by title..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="All">All Categories</option>
+              <option value="Food">Food</option>
+              <option value="Travel">Travel</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Bills">Bills</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-start-date">From</label>
+            <input id="filter-start-date" type="date" />
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-end-date">To</label>
+            <input id="filter-end-date" type="date" />
+          </div>
+
+          <div class="filter-actions">
+            <button type="button" id="reset-filters-btn" class="btn btn-secondary btn-sm">Reset</button>
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-state-icon" aria-hidden="true">₹</div>
+          <h3 id="empty-state-title">No expenses recorded yet</h3>
+          <p id="empty-state-message">Add your first expense using the form to start tracking your budget.</p>
+          <button type="button" id="empty-reset-btn" class="btn btn-secondary btn-sm hidden">Clear Filters</button>
+        </div>
+
+        <div class="table-wrapper" id="expenses-table-wrapper">
+          <table class="expenses-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Expense</th>
+                <th>Category</th>
+                <th class="col-amount">Amount</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card">
+      <h3 id="delete-modal-title">Delete Expense?</h3>
+      <p id="delete-modal-message" class="modal-text"></p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-delete-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
