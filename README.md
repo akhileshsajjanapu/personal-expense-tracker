@@ -6,7 +6,7 @@ A lightweight, deployment-ready Personal Expense Tracker web application built w
 
 ## Live Demo
 
-- **URL:** `https://personal-expense-tracker-yluo.onrender.com`
+- **URL:** `https://personal-expense-tracker-yluo.onrender.com `
 - **Hosting Note:** Render's free tier spins down after periods of inactivity (causing a brief cold-start delay on the next request) and uses an ephemeral filesystem, which means local SQLite storage (`expenses.db`) resets whenever the container restarts or redeploys.
 
 ---
