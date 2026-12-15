@@ -110,6 +110,19 @@ The most challenging part was ensuring **exact monetary arithmetic without float
 
 ---
 
+## Screenshots
+
+### 1. Dashboard Overview & Budget Tracking
+![Dashboard Overview](screenshots/01-dashboard.png)
+
+### 2. Edit Mode & Live Category Filtering
+![Edit Mode and Live Filtering](screenshots/02-edit-and-filter.png)
+
+### 3. Over-Budget Warning Banner
+![Over Monthly Budget Warning](screenshots/03-over-budget-warning.png)
+
+---
+
 ## AI Tools Usage Disclosure
 
 AI coding assistance was used to scaffold the FastAPI backend, SQLite schema/service queries, Vanilla HTML/CSS/JS frontend, pytest suite, and deployment documentation, followed by automated test execution and live browser verification of every workflow.
