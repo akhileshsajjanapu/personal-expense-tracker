@@ -125,4 +125,4 @@ The most challenging part was ensuring **exact monetary arithmetic without float
 
 ## AI Tools Usage Disclosure
 
-AI coding assistance was used to scaffold the FastAPI backend, SQLite schema/service queries, Vanilla HTML/CSS/JS frontend, pytest suite, and deployment documentation, followed by automated test execution and live browser verification of every workflow.
+AI coding assistance was used to scaffold the FastAPI backend, SQLite schema/service queries, Vanilla HTML/CSS/JS frontend, pytest suite , followed by automated test .
